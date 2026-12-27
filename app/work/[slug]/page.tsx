@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +10,7 @@ import {
   Cpu,
 } from "lucide-react";
 import { PROJECTS, getProjectBySlug } from "@/data/projects";
-import { DetailHero } from "@/components/shared/DetailHero";
+import { DetailHero, DetailPageFallback } from "@/components/shared/DetailHero";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { TechStackPills } from "@/components/shared/TechStackPills";
 import { CTASection } from "@/components/shared/CTASection";
@@ -46,7 +47,26 @@ export async function generateMetadata({
   };
 }
 
-export default async function CaseStudyDetailPage({
+export default function CaseStudyDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <DetailPageFallback
+          backHref="/work"
+          backLabel="Case Studies Archive"
+        />
+      }
+    >
+      <CaseStudyDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CaseStudyDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;

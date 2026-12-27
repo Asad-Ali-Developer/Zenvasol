@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
 import { SERVICES, getServiceBySlug } from "@/data/services";
 import { getRelatedProjects } from "@/data/projects";
-import { DetailHero } from "@/components/shared/DetailHero";
+import { DetailHero, DetailPageFallback } from "@/components/shared/DetailHero";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { TechStackPills } from "@/components/shared/TechStackPills";
 import { CTASection } from "@/components/shared/CTASection";
@@ -40,7 +41,23 @@ export async function generateMetadata({
   };
 }
 
-export default async function ServiceDetailPage({
+export default function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <DetailPageFallback backHref="/services" backLabel="All Solutions" />
+      }
+    >
+      <ServiceDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ServiceDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
